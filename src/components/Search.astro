@@ -1,0 +1,10 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="search-heading"><h2 id="search-title">Find a note</h2><button type="button" id="search-close" aria-label="Close search">Esc <Icon name="close" /></button></div>
+  <label class="sr-only" for="search-input">Search articles</label>
+  <input id="search-input" type="search" placeholder="Search in English or 中文…" autocomplete="off" />
+  <p id="search-status" role="status">Search titles and the full text of published notes.</p>
+  <ol id="search-results"></ol>
+</dialog>

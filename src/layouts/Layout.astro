@@ -1,0 +1,271 @@
+---
+import { SEO } from "astro-seo";
+import { ClientRouter } from "astro:transitions";
+import "@fontsource-variable/crimson-pro";
+import "@fontsource-variable/crimson-pro/wght-italic.css";
+import "../styles/editorial.css";
+import Search from "../components/Search.astro";
+import BrandMark from "../components/BrandMark.astro";
+import Icon from "../components/Icon.astro";
+import profile from "../data/profile.json";
+import { getNavigationLinks } from "../lib/navigation";
+import {
+  buildAbsoluteUrl,
+  buildCanonicalUrl,
+} from "../lib/site-url";
+import {
+  buildStructuredData,
+  getTwitterHandle,
+  type PageSchemaType,
+  type SeoBreadcrumb,
+} from "../lib/seo";
+import siteConfig from "../../site.config";
+
+export interface Props {
+  lang?: string;
+  contentSource?: string;
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  schemaType?: PageSchemaType;
+  publishedAt?: Date;
+  modifiedAt?: Date;
+  tags?: string[];
+  noindex?: boolean;
+}
+
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isHomePage = currentPath === "/";
+const {
+  contentSource,
+  lang = siteConfig.language,
+  title,
+  description,
+  image,
+  imageAlt,
+  imageWidth,
+  imageHeight,
+  schemaType = isHomePage ? "ProfilePage" : "WebPage",
+  publishedAt,
+  modifiedAt,
+  tags,
+  noindex = false,
+} = Astro.props;
+
+const seoTitle = title && !isHomePage ? `${title} | ${siteConfig.title}` : siteConfig.title;
+const pageTitle = title || siteConfig.title;
+const seoDesc =
+  description || siteConfig.description;
+const rawOgImage = image || siteConfig.ogImage;
+const ogImage = buildAbsoluteUrl(rawOgImage, siteConfig.siteUrl);
+const resolvedImageAlt = imageAlt || siteConfig.ogImageAlt || pageTitle;
+const resolvedImageWidth = imageWidth ?? (!image ? siteConfig.ogImageWidth : undefined);
+const resolvedImageHeight = imageHeight ?? (!image ? siteConfig.ogImageHeight : undefined);
+const canonicalUrl = buildCanonicalUrl(Astro.url.pathname, siteConfig.siteUrl);
+const twitterHandle = getTwitterHandle(siteConfig.socialLinks);
+const twitterCard =
+  resolvedImageWidth &&
+  resolvedImageHeight &&
+  resolvedImageWidth / resolvedImageHeight >= 1.5
+    ? "summary_large_image"
+    : "summary";
+const publishedTime = publishedAt?.toISOString();
+const modifiedTime = modifiedAt?.toISOString() || publishedTime;
+
+const currentYear = new Date().getFullYear();
+const navLinks = getNavigationLinks();
+
+const siteRootUrl = buildCanonicalUrl("/", siteConfig.siteUrl);
+const parentNavLink = [...navLinks]
+  .sort((a, b) => b.href.length - a.href.length)
+  .find((link) => {
+    const normalizedHref = link.href.replace(/\/$/, "") || "/";
+    return currentPath.startsWith(`${normalizedHref}/`);
+  });
+const breadcrumbs: SeoBreadcrumb[] = isHomePage
+  ? []
+  : [
+      { name: "Home", url: siteRootUrl },
+      ...(parentNavLink
+        ? [
+            {
+              name: parentNavLink.label,
+              url: buildCanonicalUrl(parentNavLink.href, siteConfig.siteUrl),
+            },
+          ]
+        : []),
+      { name: pageTitle, url: canonicalUrl },
+    ];
+const structuredData = buildStructuredData({
+  siteConfig,
+  language: lang,
+  canonicalUrl,
+  pageTitle,
+  description: seoDesc,
+  imageUrl: ogImage,
+  imageWidth: resolvedImageWidth,
+  imageHeight: resolvedImageHeight,
+  schemaType,
+  publishedAt: publishedTime,
+  modifiedAt: modifiedTime,
+  tags,
+  breadcrumbs,
+});
+const structuredDataJson = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+const extendedMeta = [
+  { name: "author", content: siteConfig.author },
+  ...(siteConfig.keywords.length
+    ? [{ name: "keywords", content: siteConfig.keywords.join(", ") }]
+    : []),
+];
+
+function isActiveNav(href: string): boolean {
+  const url = new URL(href, Astro.url);
+  if (url.hash) return currentPath === '/' && url.hash === '#about';
+  const path = url.pathname.replace(/\/$/, '') || '/';
+  if (path === '/notes' && (currentPath === '/posts' || currentPath.startsWith('/posts/'))) return true;
+  return path === '/' ? currentPath === '/' : currentPath === path || currentPath.startsWith(path + '/');
+}
+
+---
+
+<!doctype html>
+<html lang={lang} data-pagefind-ignore={schemaType !== "BlogPosting" ? "all" : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="/fonts/maple-mono/cn/result.css" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="generator" content={Astro.generator} />
+    {contentSource && <meta name="content-source" content={encodeURIComponent(contentSource)} />}
+    <link
+      rel="sitemap"
+      href={buildAbsoluteUrl("/sitemap-index.xml", siteConfig.siteUrl)}
+    />
+
+    <SEO
+      title={seoTitle}
+      description={seoDesc}
+      canonical={canonicalUrl}
+      noindex={noindex}
+      robotsExtras="max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+      openGraph={{
+        basic: {
+          title: seoTitle,
+          type: schemaType === "BlogPosting" ? "article" : "website",
+          image: ogImage,
+          url: canonicalUrl,
+        },
+        optional: {
+          description: seoDesc,
+          locale: siteConfig.locale,
+          siteName: siteConfig.title,
+        },
+        image: {
+          secureUrl: ogImage,
+          alt: resolvedImageAlt,
+          width: resolvedImageWidth,
+          height: resolvedImageHeight,
+        },
+        ...(schemaType === "BlogPosting"
+          ? {
+              article: {
+                publishedTime,
+                modifiedTime,
+                authors: [`${siteRootUrl}#person`],
+                section: "Research notes",
+                tags,
+              },
+            }
+          : {}),
+      }}
+      twitter={{
+        card: twitterCard,
+        site: twitterHandle,
+        creator: twitterHandle,
+        title: seoTitle,
+        description: seoDesc,
+        image: ogImage,
+        imageAlt: resolvedImageAlt,
+      }}
+      extend={{
+        link: [{ rel: "icon", type: siteConfig.favicon.endsWith('.svg') ? "image/svg+xml" : "image/png", href: siteConfig.favicon }],
+        meta: extendedMeta,
+      }}
+    />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={structuredDataJson}
+    ></script>
+    <ClientRouter />
+
+    <!-- Apply the stored/system theme before the page paints. -->
+    <script is:inline>
+      (() => {
+        const storageKey = "site-theme";
+        let storedTheme = null;
+
+        try {
+          storedTheme = localStorage.getItem(storageKey);
+        } catch {
+          // Storage can be unavailable in privacy-restricted contexts.
+        }
+
+        const prefersDark =
+          window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+        const isDark =
+          storedTheme === "dark" || (storedTheme !== "light" && prefersDark);
+
+        document.documentElement.classList.toggle("dark", isDark);
+        document.documentElement.dataset.theme = isDark ? "dark" : "light";
+
+        document.addEventListener("astro:before-swap", (event) => {
+          const currentTheme = document.documentElement.classList.contains("dark")
+            ? "dark"
+            : "light";
+
+          event.newDocument.documentElement.classList.toggle(
+            "dark",
+            currentTheme === "dark",
+          );
+          event.newDocument.documentElement.dataset.theme = currentTheme;
+        });
+      })();
+    </script>
+
+    <link rel="alternate" type="application/rss+xml" title={`${profile.handle} — Writing`} href="/feed.xml" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="site-shell">
+      <header class="site-header" lang="en">
+        <a href="/" class="header-brand" data-site-title><BrandMark /><span>{profile.handle}</span></a>
+        <div class="header-right">
+          <nav class="header-nav" aria-label="Main navigation">{navLinks.map(link => <a href={link.href} data-home-section={link.href.includes("#") ? link.href.split("#")[1] : undefined} aria-current={isActiveNav(link.href) ? "page" : undefined}>{link.label}</a>)}</nav>
+          <div class="header-tools">
+            <button class="icon-button" type="button" data-search-open aria-label="Search articles" title="Search (⌘K / Ctrl+K)" aria-haspopup="dialog" aria-controls="search-dialog"><Icon name="search" /></button>
+            <button class="icon-button" type="button" data-theme-toggle aria-label="Switch to dark mode"><Icon name="sun" class="theme-sun" /><Icon name="moon" class="theme-moon" /></button>
+          </div>
+        </div>
+      </header>
+      <main id="main-content" class="site-main" tabindex="-1"><slot /></main>
+      <footer class="site-footer" lang="en">
+        <p>&copy; {currentYear} {profile.name} <span class="footer-alias">/ {profile.handle}</span><span class="footer-status">Under construction</span></p>
+        <nav aria-label="Footer"><a href={`mailto:${profile.email}`} class="text-link"><Icon name="mail" />Email</a><a href="/feed.xml" class="text-link"><Icon name="rss" />RSS</a><a href="#main-content" class="text-link">Top <Icon name="arrow-up" /></a></nav>
+      </footer>
+    </div>
+    <Search />
+    <script>
+      import "../scripts/editorial";
+    </script>
+  </body>
+</html>

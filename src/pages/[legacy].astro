@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import { getAllPapers } from '../lib/papers';
+import siteConfig from '../../site.config';
+
+// Compatibility URLs only. Current content lives on Home, Notes, and Writing.
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
+  return [
+    { params: { legacy: 'about' }, props: { target: '/#about' } },
+    { params: { legacy: 'researches' }, props: { target: siteConfig.showResearch && getAllPapers().length ? '/#research' : '/' } },
+    { params: { legacy: 'projects' }, props: { target: projects.length ? '/notes#projects' : '/notes' } },
+    { params: { legacy: 'teaching' }, props: { target: '/' } },
+  ];
+}
+return Astro.redirect(Astro.props.target, 301);
+---

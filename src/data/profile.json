@@ -1,0 +1,42 @@
+{
+  "name": "Hao Shi",
+  "nativeName": "史豪",
+  "handle": "MingLLuo",
+  "role": "MPRI master's student",
+  "institution": "École Polytechnique, Institut Polytechnique de Paris",
+  "email": "hao.shi@polytechnique.edu",
+  "github": "https://github.com/MingLLuo",
+  "bio": "I'm Hao Shi (史豪), a master's student in the MPRI program at École Polytechnique, Institut Polytechnique de Paris. My interests include algebraic cryptanalysis and post-quantum cryptography. I also build cryptographic implementations and research tools.",
+  "interests": [
+    "Algebraic cryptanalysis",
+    "Post-quantum cryptography",
+    "Cryptographic implementations"
+  ],
+  "institutionShort": "École Polytechnique, IP Paris",
+  "home": {
+    "eyebrow": "A personal notebook",
+    "headlineLines": [
+      "Cryptography,",
+      "code & notes."
+    ]
+  },
+  "community": {
+    "title": "Turing Class · 0xFFFF",
+    "description": "I shared study plans and programming discussions with SCNU's Turing Class and the 0xFFFF community.",
+    "profile": "https://0xffff.one/u/MingLLuo",
+    "links": [
+      {
+        "title": "CS学习指南规划及试行",
+        "href": "https://0xffff.one/d/1442"
+      },
+      {
+        "title": "2022暑期CS61A学习企划",
+        "href": "https://0xffff.one/d/1246"
+      },
+      {
+        "title": "函数式编程与形式化证明初探",
+        "href": "https://0xffff.one/d/2086"
+      }
+    ]
+  }
+}

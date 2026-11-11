@@ -1,0 +1,18 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Margin from "../../components/Margin.astro";
+import WritingList from "../../components/WritingList.astro";
+import { getCollection } from "astro:content";
+const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort((a,b) => b.data.publishedAt.getTime()-a.data.publishedAt.getTime());
+---
+<Layout title="Writing" description="Programming notes, kept and revisited." schemaType="CollectionPage" noindex={!posts.length}>
+  <div class="editorial-grid">
+    <Margin active="writing" />
+    <div class="home-main">
+      <header class="collection-intro"><p class="eyebrow">The index</p><h1>Writing<span class="title-stop">.</span></h1><p>Programming notes, kept and revisited.</p></header>
+      <div class="section-label"><h2>All notes</h2><span class="count-label">{String(posts.length).padStart(2,"0")} entries</span></div>
+      <WritingList posts={posts} />
+      {!posts.length && <p class="empty-state">No published notes yet.</p>}
+    </div>
+  </div>
+</Layout>

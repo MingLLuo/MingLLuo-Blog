@@ -1,0 +1,4 @@
+site: dist
+glob: "posts/**/index.html"
+root_selector: "[data-pagefind-body]"
+force_language: zh

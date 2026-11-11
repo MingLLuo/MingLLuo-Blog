@@ -1,0 +1,28 @@
+---
+import { getNavigationLinks } from "../lib/navigation";
+import profile from "../data/profile.json";
+import Icon from "./Icon.astro";
+interface Props { active?: "home" | "writing" | "notes"; }
+const { active = "home" } = Astro.props;
+const links = getNavigationLinks().map(link => ({
+  ...link,
+  key: link.href === '/notes' ? 'notes' : link.href === '/#about' ? 'home' : link.href.split('#')[1],
+}));
+---
+<aside class="margin-home" aria-label="Site index">
+  <div class="margin-sticky">
+    <div class="identity-block">
+      <a class="identity" href="/" lang="en">{profile.name}<span class="identity-dot" aria-hidden="true">.</span></a>
+      <p class="identity-native"><span class="identity-chinese" lang="zh-CN">{profile.nativeName}</span> <span lang="en">/ {profile.handle}</span></p>
+      <p class="identity-caption"><span>{profile.role}</span><span>{profile.institutionShort}</span></p>
+    </div>
+    <nav class="margin-nav" aria-label="Explore">
+      {links.map((link,index) => <a href={link.href} data-home-section={link.href.includes('#') ? link.href.split('#')[1] : undefined} aria-current={(active === 'writing' ? 'notes' : active) === link.key ? 'page' : undefined}><span class="index-number">{String(index + 1).padStart(2,'0')}</span>{link.label}</a>)}
+    </nav>
+    <div class="margin-links">
+      <a href={`mailto:${profile.email}`}><Icon name="mail" /><span>Email</span></a>
+      <a href={profile.github}><Icon name="github" /><span>GitHub</span></a>
+      <a href="/feed.xml"><Icon name="rss" /><span>RSS feed</span></a>
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,190 @@
+---
+import { citationStyleLabels, formatCitations, type BibEntry, type CitationStyle } from '../lib/bibtex';
+import Icon from './Icon.astro';
+import profile from '../data/profile.json';
+
+interface Props { papers: BibEntry[]; }
+const { papers } = Astro.props;
+const citationStyles = Object.entries(citationStyleLabels) as [CitationStyle, string][];
+const dialogId = 'citation-dialog-' + (papers[0]?.id ?? 'empty');
+---
+<div data-publication-citations>
+  <ol class="paper-list" data-publication-list>
+    {papers.map((paper, index) => (
+      <li>
+        <article class="paper-entry">
+          <span class="entry-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+          <div class="paper-copy">
+            <h3>{paper.url ? <a href={paper.url}>{paper.title}</a> : paper.title}</h3>
+            {paper.authors.length > 0 && (
+              <p class="paper-authors">
+                {paper.authors.map((author, index) => <>
+                  {index > 0 && ', '}
+                  {author === profile.name ? <strong>{author}</strong> : author}
+                </>)}
+              </p>
+            )}
+            <p class="paper-venue">
+              {paper.venue}
+              {paper.venue && paper.year && !paper.venue.includes(String(paper.year)) && ' · '}
+              {paper.year && !paper.venue?.includes(String(paper.year)) && <time datetime={String(paper.year)}>{paper.year}</time>}
+            </p>
+            <div class="paper-actions">
+              {paper.url && <a class="text-link" href={paper.url}>
+                <Icon name="file" />PDF<span class="sr-only"> for {paper.title}</span>
+              </a>}
+              <button
+                type="button" class="text-link" data-citation-trigger
+                data-citation-title={paper.title}
+                data-citations={JSON.stringify(formatCitations(paper))}
+                aria-label={'Cite ' + paper.title} aria-haspopup="dialog" aria-controls={dialogId}
+              >
+                <Icon name="copy" />Cite
+              </button>
+              {paper.abstract && (
+                <details class="paper-abstract">
+                  <summary class="text-link"><Icon name="chevron-down" />Abstract</summary>
+                  <p>{paper.abstract}</p>
+                </details>
+              )}
+            </div>
+          </div>
+        </article>
+      </li>
+    ))}
+  </ol>
+  <dialog
+    id={dialogId} class="citation-dialog" aria-labelledby={dialogId + '-title'}
+    data-citation-dialog data-current-style="bibtex"
+  >
+    <div class="citation-panel">
+      <header class="citation-heading">
+        <div>
+          <h3 id={dialogId + '-title'}>Cite this paper</h3>
+          <p data-citation-paper-title></p>
+        </div>
+        <form method="dialog">
+          <button class="icon-button" aria-label="Close citation window"><Icon name="close" /></button>
+        </form>
+      </header>
+      <div class="citation-styles" role="group" aria-label="Citation style">
+        {citationStyles.map(([style, label]) => (
+          <button type="button" data-citation-style={style} aria-pressed={style === 'bibtex'}>{label}</button>
+        ))}
+      </div>
+      <section class="citation-preview" aria-labelledby={dialogId + '-format'}>
+        <h4 id={dialogId + '-format'} data-citation-format-label>BibTeX citation</h4>
+        <pre tabindex="0"><code data-citation-output></code></pre>
+      </section>
+      <div class="citation-bottom">
+        <p data-copy-status aria-live="polite">Ready to copy.</p>
+        <button class="citation-copy text-link" type="button" data-copy-citation>
+          <span data-copy-icon data-copied="false">
+            <Icon name="copy" class="copy-symbol" /><Icon name="check" class="check-symbol" />
+          </span>
+          <span data-copy-label>Copy citation</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  const labels = {
+    bibtex: "BibTeX",
+    apa: "APA 7",
+    chicago: "Chicago",
+    harvard: "Harvard",
+  } as const;
+
+  async function copyText(value: string) {
+    await navigator.clipboard.writeText(value);
+  }
+
+  function setupCitationDialogs() {
+    document.querySelectorAll<HTMLElement>("[data-publication-citations]").forEach((container) => {
+      if (container.dataset.citationBound) return;
+      container.dataset.citationBound = "true";
+
+      const dialog = container.querySelector<HTMLDialogElement>("[data-citation-dialog]");
+      const title = dialog?.querySelector<HTMLElement>("[data-citation-paper-title]");
+      const output = dialog?.querySelector<HTMLElement>("[data-citation-output]");
+      const formatLabel = dialog?.querySelector<HTMLElement>("[data-citation-format-label]");
+      const status = dialog?.querySelector<HTMLElement>("[data-copy-status]");
+      const copyButton = dialog?.querySelector<HTMLButtonElement>("[data-copy-citation]");
+      const copyIcon = dialog?.querySelector<HTMLElement>("[data-copy-icon]");
+      const copyLabel = dialog?.querySelector<HTMLElement>("[data-copy-label]");
+      const styleButtons = dialog?.querySelectorAll<HTMLButtonElement>("[data-citation-style]");
+      if (!dialog || !title || !output || !formatLabel || !status || !copyButton || !copyIcon || !copyLabel || !styleButtons) return;
+
+      let citations: Record<string, string> = {};
+      let currentStyle: keyof typeof labels = "bibtex";
+      let lastTrigger: HTMLButtonElement | null = null;
+      let resetTimer = 0;
+
+      const resetCopyState = () => {
+        window.clearTimeout(resetTimer);
+        copyIcon.dataset.copied = "false";
+        copyLabel.textContent = "Copy citation";
+        status.textContent = "Ready to copy.";
+      };
+
+      const selectStyle = (style: keyof typeof labels) => {
+        currentStyle = style;
+        dialog.dataset.currentStyle = style;
+        output.textContent = citations[style] ?? "";
+        formatLabel.textContent = `${labels[style]} citation`;
+        styleButtons.forEach((button) => {
+          const selected = button.dataset.citationStyle === style;
+          button.setAttribute("aria-pressed", String(selected));
+        });
+        resetCopyState();
+      };
+
+      container.querySelectorAll<HTMLButtonElement>("[data-citation-trigger]").forEach((button) => {
+        button.addEventListener("click", () => {
+          try {
+            citations = JSON.parse(button.dataset.citations ?? "{}");
+          } catch {
+            return;
+          }
+          lastTrigger = button;
+          title.textContent = button.dataset.citationTitle ?? "";
+          selectStyle("bibtex");
+          dialog.showModal();
+        });
+      });
+
+      styleButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const style = button.dataset.citationStyle as keyof typeof labels;
+          if (style in labels) selectStyle(style);
+        });
+      });
+
+      copyButton.addEventListener("click", async () => {
+        if (!output.textContent) return;
+        try {
+          await copyText(output.textContent);
+          copyIcon.dataset.copied = "true";
+          copyLabel.textContent = "Copied";
+          status.textContent = `${labels[currentStyle]} citation copied.`;
+          resetTimer = window.setTimeout(resetCopyState, 2000);
+        } catch {
+          status.textContent = "Copy unavailable. Select the citation text manually.";
+          output.parentElement?.focus();
+        }
+      });
+
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+      dialog.addEventListener("close", () => {
+        resetCopyState();
+        lastTrigger?.focus();
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", setupCitationDialogs);
+</script>

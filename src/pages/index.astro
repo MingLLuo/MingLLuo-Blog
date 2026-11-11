@@ -1,0 +1,40 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Margin from '../components/Margin.astro';
+import ProfileBackground from '../components/ProfileBackground.astro';
+import PublicationList from '../components/PublicationList.astro';
+import profile from '../data/profile.json';
+import { getAllPapers } from '../lib/papers';
+import siteConfig from '../../site.config';
+
+const papers = siteConfig.showResearch ? getAllPapers() : [];
+---
+<Layout schemaType="ProfilePage">
+  <div class="editorial-grid">
+    <Margin />
+    <div class="home-main">
+      <header class="home-intro personal-intro" id="about" data-profile-section>
+        <p class="eyebrow"><span class="small-rule" aria-hidden="true"></span>{profile.home.eyebrow}</p>
+        <h1>
+          {profile.home.headlineLines.map((line, index) => <>
+            {index > 0 && <br />}
+            {line.replace(/\.$/, '').split('&').map((part, partIndex) => <>
+              {partIndex > 0 && <span class="ampersand">&amp;</span>}{part}
+            </>)}
+            {line.endsWith('.') && <span class="title-stop">.</span>}
+          </>)}
+        </h1>
+        <ProfileBackground />
+      </header>
+      {papers.length > 0 && (
+        <section class="home-section" id="research" data-profile-section>
+          <div class="section-label">
+            <h2>Research</h2>
+            <span class="count-label">{String(papers.length).padStart(2, '0')} entry</span>
+          </div>
+          <PublicationList papers={papers} />
+        </section>
+      )}
+    </div>
+  </div>
+</Layout>

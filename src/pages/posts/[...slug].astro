@@ -1,0 +1,58 @@
+---
+import "katex/dist/katex.min.css";
+import Layout from "../../layouts/Layout.astro";
+import Contents from "../../components/Contents.astro";
+import { Image } from "astro:assets";
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import { getReadingTimeMinutes } from "../../lib/reading-time";
+import { formatDate, dateOnly } from "../../lib/dates";
+
+export async function getStaticPaths() {
+  return (await getCollection("posts", ({ data }) => !data.draft)).map(post => ({
+    params: { slug: post.id }, props: { post },
+  }));
+}
+const { post } = Astro.props as { post: CollectionEntry<"posts"> };
+const { Content, headings } = await render(post);
+const related = (await getCollection("posts", ({ data }) => !data.draft))
+  .filter(p => p.id !== post.id && p.data.tags.some(tag => post.data.tags.includes(tag)))
+  .sort((a,b) => b.data.publishedAt.getTime()-a.data.publishedAt.getTime()).slice(0,2);
+const heroImage = post.data.heroImage;
+---
+<Layout contentSource={post.filePath} title={post.data.title} description={post.data.description}
+  lang={post.data.lang} image={heroImage?.src} imageAlt={post.data.heroImageAlt}
+  imageWidth={heroImage?.width} imageHeight={heroImage?.height} schemaType="BlogPosting"
+  publishedAt={post.data.publishedAt} modifiedAt={post.data.updatedAt} tags={post.data.tags}>
+  <article class="editorial-grid article-grid" lang={post.data.lang}>
+    <aside class="article-margin" aria-label="Article details">
+      <div class="margin-sticky">
+        <a class="back-link" href="/posts" lang="en">← All writing</a>
+        <dl class="article-details" lang="en">
+          <div><dt>Published</dt><dd><time datetime={dateOnly(post.data.publishedAt)}>{formatDate(post.data.publishedAt)}</time></dd></div>
+          {post.data.updatedAt && <div><dt>Revised</dt><dd><time datetime={dateOnly(post.data.updatedAt)}>{formatDate(post.data.updatedAt)}</time></dd></div>}
+          <div><dt>Reading time</dt><dd>{getReadingTimeMinutes(post.body ?? "")} min</dd></div>
+        </dl>
+        <Contents headings={headings} />
+        <a class="back-top" href="#article-title" lang="en">Back to top ↑</a>
+      </div>
+    </aside>
+    <div class="article-main">
+      <div data-pagefind-body>
+        <header class="article-header">
+          <p class="eyebrow">{post.data.tags.join(" / ") || "Notes"}</p>
+          <h1 id="article-title" class:list={{ "title-cjk": post.data.lang === "zh-CN" }} data-pagefind-meta="title">{post.data.title}</h1>
+          <p class="article-description" data-pagefind-meta="description">{post.data.description}</p>
+          <p class="mobile-date" data-pagefind-ignore lang="en"><time datetime={dateOnly(post.data.publishedAt)}>{formatDate(post.data.publishedAt)}</time><span> · {getReadingTimeMinutes(post.body ?? "")} min read</span>{post.data.updatedAt && <span> · Revised {formatDate(post.data.updatedAt)}</span>}</p>
+        </header>
+        <div data-pagefind-ignore><Contents headings={headings} mobile /></div>
+        {heroImage && <figure class="article-cover"><Image src={heroImage} alt={post.data.heroImageAlt!} format="webp" widths={[480,960,1440]} sizes="(min-width: 960px) 700px, 90vw" loading="eager" /></figure>}
+        <div class="post-body"><Content /></div>
+      </div>
+      <footer class="article-end" lang="en">
+        <p class="eyebrow">End of note <span aria-hidden="true">◇</span></p>
+        {related.length > 0 && <section aria-labelledby="related-writing"><h2 id="related-writing">Read next</h2><ul>{related.map(p => <li><a href={"/posts/"+p.id} lang={p.data.lang}>{p.data.title}<span aria-hidden="true"> ↗</span></a></li>)}</ul></section>}
+        <a class="all-writing" href="/posts">← Back to all writing</a>
+      </footer>
+    </div>
+  </article>
+</Layout>

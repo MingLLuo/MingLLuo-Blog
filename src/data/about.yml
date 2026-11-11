@@ -1,0 +1,36 @@
+education:
+  - degree: Master Parisien de Recherche en Informatique (MPRI)
+    institution: École Polytechnique, Institut Polytechnique de Paris
+    year: September 2025–present
+  - degree: B.S. in Computer Science and Technology
+    institution: South China Normal University
+    year: September 2021–July 2025
+experience:
+  - role: M1 Research Project
+    organization: Laboratoire de Recherche de l’EPITA (LRE), EPITA
+    period: April–July 2026
+    bullets:
+      - Studied algebraic cryptanalysis of factorisation-based multivariate schemes with Simon Abelard and Ludovic Perret.
+      - Co-authored “A polynomial-time key recovery attack of Facto-DSA”.
+  - role: Cryptography Research Group
+    organization: South China Normal University
+    period: September 2023–June 2025
+    bullets:
+      - Studied post-quantum cryptography, protocol design, provable security, and cryptanalysis with Libin Wang.
+sections:
+  - title: Academic activities
+    items:
+      - title: CASA Summer School 2026
+        subtitle: Ruhr University Bochum
+        date: June 22–25, 2026
+        description: Attended lectures on distributed computing and cryptography.
+        links:
+          - label: Event
+            href: https://casa.rub.de/en/news/casa/news/hot-topics-and-sunny-days-casa-summer-school-2026
+      - title: Privacy, Protocols & Proofs Saclay Summer School (P3S3)
+        subtitle: Université Paris-Saclay
+        date: June 1–5, 2026
+        description: Attended lectures on cryptographic protocols, privacy, and formal security analysis.
+        links:
+          - label: Event
+            href: https://p3s3.github.io/

@@ -1,0 +1,10 @@
+---
+import { getCollection } from 'astro:content';
+
+// Preserve earlier preview URLs without maintaining separate project pages.
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
+  return projects.map(project => ({ params: { slug: project.id } }));
+}
+return Astro.redirect('/notes#project-' + Astro.params.slug?.replaceAll('/', '-'), 301);
+---

@@ -1,0 +1,103 @@
+{
+  "reference": "Git HEAD 3090b502488d00b110af5e5777d4e3b3dbac56dd",
+  "entries": [
+    {
+      "source": "_posts/2022-10-13-Learn a byte deep in C.md",
+      "archive": "archive/legacy-jekyll/_posts/2022-10-13-Learn a byte deep in C.md",
+      "sha256": "8888a5b500c2c551f13d4edeeb6a3880480d848de80dd3758d93a0f0184e3163",
+      "status": "published",
+      "destination": "src/content/posts/learn-a-byte-deep-in-c.md",
+      "publishedAt": "2022-10-13",
+      "lang": "en",
+      "url": "/posts/learn-a-byte-deep-in-c",
+      "legacyUrl": "/Learn-a-byte-deep-in-C.html"
+    },
+    {
+      "source": "_posts/2022-10-29-CINTA HW4.md",
+      "archive": "archive/legacy-jekyll/_posts/2022-10-29-CINTA HW4.md",
+      "sha256": "051654cd78b878095357f31fc9f6afa8692cd8d5d6240c05b7ffc6ec55db7252",
+      "status": "archived"
+    },
+    {
+      "source": "_posts/2022-10-6-First.md",
+      "archive": "archive/legacy-jekyll/_posts/2022-10-6-First.md",
+      "sha256": "458de6f7d5a8add59efa927457207b45524f6faab8636aa7171e97de8f38799e",
+      "status": "archived"
+    },
+    {
+      "source": "_posts/2022-11-23-CINTA HW7.md",
+      "archive": "archive/legacy-jekyll/_posts/2022-11-23-CINTA HW7.md",
+      "sha256": "56a23897bedc122fe18c14cde6a4c5bd9de13898a45f039bb87a14bf17409720",
+      "status": "archived"
+    },
+    {
+      "source": "_posts/2022-11-8-CINTA HW5:6.md",
+      "archive": "archive/legacy-jekyll/_posts/2022-11-8-CINTA HW5:6.md",
+      "sha256": "85d4ab01cd7ed8cc9f7ef5fa4017540e682204bb1a0eca65b38552677b1e9fa3",
+      "status": "archived"
+    },
+    {
+      "source": "_posts/2022-12-12-CINTA HW8.md",
+      "archive": "archive/legacy-jekyll/_posts/2022-12-12-CINTA HW8.md",
+      "sha256": "6956879771e2f54ca8c46685fe3d2502db9f05ad974a166d00bc13f7fc2f9d65",
+      "status": "archived"
+    },
+    {
+      "source": "_posts/2023-5-2-Python数据模型.md",
+      "archive": "archive/legacy-jekyll/_posts/2023-5-2-Python数据模型.md",
+      "sha256": "5d5dc4c6b243ba88b47803a6afea390022033db2c2c54f37e46659cf3de9ad28",
+      "status": "archived"
+    },
+    {
+      "source": "_posts/2023-5-2-丰富的序列.md",
+      "archive": "archive/legacy-jekyll/_posts/2023-5-2-丰富的序列.md",
+      "sha256": "b3314677468f8a8504e1c43d3e88225393f3431294f435cd082511a839014b4c",
+      "status": "published",
+      "destination": "src/content/posts/python-sequences.md",
+      "publishedAt": "2023-05-02",
+      "lang": "zh-CN",
+      "url": "/posts/python-sequences",
+      "legacyUrl": "/丰富的序列.html"
+    },
+    {
+      "source": "_posts/2023-5-5-字典和集合.md",
+      "archive": "archive/legacy-jekyll/_posts/2023-5-5-字典和集合.md",
+      "sha256": "00499a40367d76070a794c3d0c92f15a971666a86e632f6ef534ec19d124cf08",
+      "status": "archived"
+    },
+    {
+      "source": "_posts/2023-5-7-对象引用、可变性、垃圾回收.md",
+      "archive": "archive/legacy-jekyll/_posts/2023-5-7-对象引用、可变性、垃圾回收.md",
+      "sha256": "8cc98fd27497d896685a4a757f6f80394403f4431853f5b1a0e849d9bc9aad44",
+      "status": "published",
+      "destination": "src/content/posts/python-object-references.md",
+      "publishedAt": "2023-05-07",
+      "lang": "zh-CN",
+      "url": "/posts/python-object-references",
+      "legacyUrl": "/对象引用-可变性-垃圾回收.html"
+    },
+    {
+      "source": "_posts/2024-7-27-CS162Project1.md",
+      "archive": "archive/legacy-jekyll/_posts/2024-7-27-CS162Project1.md",
+      "sha256": "5726a4635d2c01f23af6e4fa71bf8176564a7d63eff939280361b085960d2a70",
+      "status": "published",
+      "destination": "src/content/posts/cs162-project-1.md",
+      "publishedAt": "2024-07-27",
+      "lang": "zh-CN",
+      "url": "/posts/cs162-project-1",
+      "legacyUrl": "/CS162Project1.html"
+    },
+    {
+      "source": "_posts/about.md",
+      "archive": "archive/legacy-jekyll/_posts/about.md",
+      "sha256": "7c6c7d51ac715fe720df2a81a58a921d0df465709043c5d3db3ae997e207eff4",
+      "status": "archived"
+    },
+    {
+      "source": "about.md",
+      "archive": "archive/legacy-jekyll/about.md",
+      "sha256": "d1b69f67a61fbb8c1467733a1d9db8191ce0b1defb31ea5829c90b2ed5aabcb7",
+      "status": "archived"
+    }
+  ]
+}

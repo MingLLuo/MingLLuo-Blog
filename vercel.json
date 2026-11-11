@@ -1,0 +1,72 @@
+{
+  "framework": "astro",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/Learn-a-byte-deep-in-C.html",
+      "destination": "/posts/learn-a-byte-deep-in-c",
+      "permanent": true
+    },
+    {
+      "source": "/丰富的序列.html",
+      "destination": "/posts/python-sequences",
+      "permanent": true
+    },
+    {
+      "source": "/%E4%B8%B0%E5%AF%8C%E7%9A%84%E5%BA%8F%E5%88%97.html",
+      "destination": "/posts/python-sequences",
+      "permanent": true
+    },
+    {
+      "source": "/对象引用-可变性-垃圾回收.html",
+      "destination": "/posts/python-object-references",
+      "permanent": true
+    },
+    {
+      "source": "/%E5%AF%B9%E8%B1%A1%E5%BC%95%E7%94%A8-%E5%8F%AF%E5%8F%98%E6%80%A7-%E5%9E%83%E5%9C%BE%E5%9B%9E%E6%94%B6.html",
+      "destination": "/posts/python-object-references",
+      "permanent": true
+    },
+    {
+      "source": "/CS162Project1.html",
+      "destination": "/posts/cs162-project-1",
+      "permanent": true
+    },
+    {
+      "source": "/archive.html",
+      "destination": "/posts",
+      "permanent": true
+    },
+    {
+      "source": "/about.html",
+      "destination": "/#about",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/#about",
+      "permanent": true
+    },
+    {
+      "source": "/researches",
+      "destination": "/#research",
+      "permanent": true
+    },
+    {
+      "source": "/projects",
+      "destination": "/notes#projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/:slug*",
+      "destination": "/notes#projects",
+      "permanent": true
+    },
+    {
+      "source": "/teaching",
+      "destination": "/",
+      "permanent": true
+    }
+  ]
+}

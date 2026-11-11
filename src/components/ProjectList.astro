@@ -1,0 +1,34 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+interface Props { projects: CollectionEntry<'projects'>[]; }
+const { projects } = Astro.props;
+const entries = await Promise.all(projects.map(async project => ({ project, ...(await render(project)) })));
+---
+<ol class="project-list editorial-projects">
+  {entries.map(({ project, Content }, index) => (
+    <li id={'project-' + project.id.replaceAll('/', '-')} data-project-source={encodeURIComponent(project.filePath ?? '')}>
+      <article class="project-row">
+        <span class="entry-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        <div class="project-copy">
+          <div class="entry-meta"><span>{project.data.period}</span><span>{project.data.tech.join(' / ')}</span></div>
+          <h3>{project.data.links[0]
+            ? <a href={project.data.links[0].href}>{project.data.title}<Icon name="arrow-up-right" /></a>
+            : project.data.title}</h3>
+          <p>{project.data.summary}</p>
+          {project.data.cover && <Image src={project.data.cover} alt={project.data.coverAlt!} widths={[400, 800]} format="webp" class="entry-image" />}
+          {project.data.links.length > 0 && (
+            <div class="project-resources">
+              {project.data.links.map(link => <a class="text-link" href={link.href}>{link.label}<Icon name="arrow-up-right" /></a>)}
+            </div>
+          )}
+          <details class="project-description">
+            <summary>Details<Icon name="chevron-down" /></summary>
+            <div class="post-body"><Content /></div>
+          </details>
+        </div>
+      </article>
+    </li>
+  ))}
+</ol>

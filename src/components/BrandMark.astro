@@ -1,0 +1,5 @@
+---
+interface Props { class?: string; }
+const { class: className } = Astro.props;
+---
+<span class:list={['brand-mark', className]} aria-hidden="true"><img src="/cat-mark.png" width="256" height="256" alt="" decoding="async" /></span>

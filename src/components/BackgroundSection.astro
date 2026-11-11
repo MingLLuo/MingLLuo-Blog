@@ -1,0 +1,51 @@
+---
+import Icon from './Icon.astro';
+
+interface Item {
+  title?: string;
+  subtitle?: string;
+  date?: string | number;
+  description?: string;
+  highlights?: string[];
+  links?: { label?: string; href: string }[];
+}
+interface Props {
+  id: string;
+  title: string;
+  number: number;
+  items: Item[];
+}
+const { id, title, number, items } = Astro.props;
+---
+<section class="profile-section" id={id}>
+  <div class="section-label">
+    <h2>{title}</h2>
+    <span class="count-label">{String(number).padStart(2, '0')}</span>
+  </div>
+  <ol class="background-list">
+    {items.map(item => (
+      <li>
+        <p class="background-date">{item.date}</p>
+        <div>
+          {item.title && <h3>{item.title}</h3>}
+          {item.subtitle && <p class="background-institution">{item.subtitle}</p>}
+          {item.description && <p class="background-description">{item.description}</p>}
+          {(item.highlights?.length ?? 0) > 0 && (
+            <ul class="background-bullets">
+              {item.highlights?.map(text => <li>{text}</li>)}
+            </ul>
+          )}
+          {(item.links?.length ?? 0) > 0 && (
+            <div class="background-links">
+              {item.links?.map(link => (
+                <a class="text-link" href={link.href}>
+                  {link.label || 'Read more'}<Icon name="arrow-up-right" />
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
