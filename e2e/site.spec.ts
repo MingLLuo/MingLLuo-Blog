@@ -51,7 +51,7 @@ test('search handles both languages, absent drafts, Escape, focus and client nav
   await expect(opener).toBeFocused();
   await page.keyboard.press('Control+k');
   await expect(dialog).toBeVisible();
-  await input.fill('Unpublished draft');
+  await input.fill('zqxdraftsentinel'); // unique token only the draft fixture contains
   await expect(page.locator('#search-status')).toHaveText('No notes found. Try another term.');
   await input.fill('byte');
   await dialog.getByRole('link', { name: 'Learn a byte deep in C', exact: true }).click();
