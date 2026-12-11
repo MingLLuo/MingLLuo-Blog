@@ -51,7 +51,23 @@ test('search handles both languages, absent drafts, Escape, focus and client nav
   await expect(opener).toBeFocused();
   await page.keyboard.press('Control+k');
   await expect(dialog).toBeVisible();
-  await input.fill('zqxdraftsentinel'); // unique token only the draft fixture contains
+  // The site indexes as zh, so Pagefind splits unknown Latin words and may match fragments
+  // (e.g. a lone "z") in real posts. Check the draft itself is absent from the index
+  // instead of expecting zero hits for a draft-only word.
+  const draftHits = await page.evaluate(async () => {
+    const indexUrl = '/pagefind/pagefind.js';
+    const pagefind = await import(/* @vite-ignore */ indexUrl);
+    const urls: string[] = [];
+    for (const query of ['zqxdraftsentinel', 'Unpublished draft', 'Never published']) {
+      const found = await pagefind.search(query);
+      for (const result of found.results) urls.push((await result.data()).url);
+    }
+    return urls.filter(url => url.includes('regression/draft'));
+  });
+  expect(draftHits).toEqual([]);
+  expect((await page.request.get('/posts/regression/draft')).status()).toBe(404);
+  // Runic letters appear in no note, so the empty state is deterministic.
+  await input.fill('ᚠᚠᚠ');
   await expect(page.locator('#search-status')).toHaveText('No notes found. Try another term.');
   await input.fill('byte');
   await dialog.getByRole('link', { name: 'Learn a byte deep in C', exact: true }).click();
