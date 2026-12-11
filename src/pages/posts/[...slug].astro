@@ -4,17 +4,18 @@ import Layout from "../../layouts/Layout.astro";
 import Contents from "../../components/Contents.astro";
 import { Image } from "astro:assets";
 import { getCollection, render, type CollectionEntry } from "astro:content";
+import { isVisible } from "../../lib/content";
 import { getReadingTimeMinutes } from "../../lib/reading-time";
 import { formatDate, dateOnly } from "../../lib/dates";
 
 export async function getStaticPaths() {
-  return (await getCollection("posts", ({ data }) => !data.draft)).map(post => ({
+  return (await getCollection("posts", isVisible)).map(post => ({
     params: { slug: post.id }, props: { post },
   }));
 }
 const { post } = Astro.props as { post: CollectionEntry<"posts"> };
 const { Content, headings } = await render(post);
-const related = (await getCollection("posts", ({ data }) => !data.draft))
+const related = (await getCollection("posts", isVisible))
   .filter(p => p.id !== post.id && p.data.tags.some(tag => post.data.tags.includes(tag)))
   .sort((a,b) => b.data.publishedAt.getTime()-a.data.publishedAt.getTime()).slice(0,2);
 const heroImage = post.data.heroImage;
@@ -39,6 +40,7 @@ const heroImage = post.data.heroImage;
     <div class="article-main">
       <div data-pagefind-body>
         <header class="article-header">
+          {post.data.draft && <p class="draft-flag" data-pagefind-ignore lang="zh-CN">草稿 · 仅在 pnpm dev 中可见，构建时不会发布</p>}
           <p class="eyebrow">{post.data.tags.join(" / ") || "Notes"}</p>
           <h1 id="article-title" class:list={{ "title-cjk": post.data.lang === "zh-CN" }} data-pagefind-meta="title">{post.data.title}</h1>
           <p class="article-description" data-pagefind-meta="description">{post.data.description}</p>

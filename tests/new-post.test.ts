@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -31,4 +31,17 @@ test.each(['../outside', '/absolute', 'a/../../outside', 'unsafe.md', 'two words
 
 test('rejects unsupported languages before creating a file', async () => {
   await expect(createPost({ directory, slug: 'my-note', lang: 'fr' })).rejects.toThrow('Language');
+});
+
+test('creates a project draft at the end of the list with tech tags', async () => {
+  const { createProject } = await import('../scripts/new-post.mjs');
+  await writeFile(join(directory, 'existing.md'), '---\ntitle: A\norder: 4\n---\n');
+  const path = await createProject({ directory, slug: 'my-tool', title: 'My tool', tech: ['Rust'], date: new Date('2026-12-12') });
+  const metadata = parse((await readFile(path, 'utf8')).split('---')[1]);
+  expect(metadata).toMatchObject({ title: 'My tool', period: '2026', order: 5, draft: true, tech: ['Rust'], links: [] });
+});
+
+test('post tags passed on the command line are written as a YAML list', async () => {
+  const path = await createPost({ directory, slug: 'tagged', tags: ['Python', 'C'] });
+  expect(parse((await readFile(path, 'utf8')).split('---')[1]).tags).toEqual(['Python', 'C']);
 });

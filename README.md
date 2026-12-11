@@ -13,7 +13,9 @@
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev                              # 编辑时即时预览
-pnpm new:post my-note --title "文章标题"  # 创建草稿，不覆盖已有文件
+pnpm new:post my-note --title "文章标题"  # 创建草稿，不覆盖已有文件；pnpm dev 可预览草稿
+pnpm publish:post my-note               # 发布草稿，publishedAt 设为今天
+pnpm new:project my-tool                # 创建项目草稿
 pnpm verify                           # 类型、测试、构建、链接及迁移检查
 pnpm preview:build                    # 构建并启动完整预览，包含搜索
 pnpm brand:build                      # 重建猫猫图标尺寸和个人分享图

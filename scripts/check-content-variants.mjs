@@ -79,12 +79,12 @@ ${'LongCodeIdentifier'.repeat(20)}
 \`\`\`
 `);
 	await write('src/content/posts/regression/draft.md', `---
-title: Unpublished draft
+title: Unpublished draft zqxdraftsentinel
 description: Must stay hidden.
 publishedAt: 2099-01-01
 draft: true
 ---
-<p>Never published</p>
+<p>Never published: zqxdraftsentinel</p>
 `);
 	await write('src/content/projects/regression/project.md', `---
 title: Nested project

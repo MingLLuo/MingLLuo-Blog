@@ -12,7 +12,7 @@ const { posts } = Astro.props;
       <a class="writing-row" href={"/posts/" + post.id}>
         <span class="entry-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
         <div class="entry-copy">
-          <div class="entry-meta"><span>{post.data.tags.join(" / ")}</span><span>{post.data.lang === "zh-CN" ? "中文" : "English"}</span></div>
+          {post.data.draft && <span class="draft-flag" lang="zh-CN">草稿</span>}<div class="entry-meta"><span>{post.data.tags.join(" / ")}</span><span>{post.data.lang === "zh-CN" ? "中文" : "English"}</span></div>
           <h3 class:list={["writing-title", { "title-cjk": post.data.lang === "zh-CN" }]} lang={post.data.lang}>{post.data.title}</h3>
           <p lang={post.data.lang}>{post.data.description}</p>
           <time datetime={dateOnly(post.data.publishedAt)}>{formatDate(post.data.publishedAt)}</time>

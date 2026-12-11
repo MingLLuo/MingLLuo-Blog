@@ -398,3 +398,6 @@ html.dark .site-icon.theme-moon { display: block; }
 .more-projects > summary::-webkit-details-marker { display: none; }
 .more-projects > summary .site-icon { width: 14px; height: 14px; }
 .more-projects[open] > summary .site-icon { transform: rotate(180deg); }
+
+/* Shown only in `pnpm dev`: drafts never reach a production build. */
+.draft-flag { display: inline-block; margin-bottom: 12px; padding: 2px 8px; border: 1px dashed var(--accent); color: var(--accent); font-size: 12px; }

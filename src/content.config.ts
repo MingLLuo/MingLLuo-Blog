@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { POST_DESCRIPTION_PLACEHOLDER, PROJECT_SUMMARY_PLACEHOLDER } from '../scripts/new-post.mjs';
 
 const text = z.string().trim().min(1);
 const externalLink = z
@@ -33,6 +34,9 @@ const posts = defineCollection({
 				draft: z.boolean().default(false)
 			})
 			.superRefine((data, ctx) => {
+				if (!data.draft && data.description === POST_DESCRIPTION_PLACEHOLDER) {
+					ctx.addIssue({ code: 'custom', path: ['description'], message: 'Write a real description before publishing' });
+				}
 				if (data.heroImage && !data.heroImageAlt) {
 					ctx.addIssue({
 						code: 'custom',
@@ -60,6 +64,9 @@ const projects = defineCollection({
 				links: z.array(externalLink).default([])
 			})
 			.superRefine((data, ctx) => {
+				if (!data.draft && data.summary === PROJECT_SUMMARY_PLACEHOLDER) {
+					ctx.addIssue({ code: 'custom', path: ['summary'], message: 'Write a real summary before publishing' });
+				}
 				if (data.cover && !data.coverAlt) {
 					ctx.addIssue({
 						code: 'custom',
