@@ -18,6 +18,9 @@
     "test:browser": "node scripts/check-content-variants.mjs --browser",
     "verify": "pnpm test && pnpm astro check && pnpm build && node scripts/assert-built-site.mjs && node scripts/check-migration.mjs && pnpm test:content",
     "new:post": "node scripts/new-post.mjs",
+    "new:project": "node scripts/new-post.mjs --project",
+    "publish:post": "node scripts/publish.mjs",
+    "publish:project": "node scripts/publish.mjs --project",
     "brand:build": "node scripts/build-brand-assets.mjs",
     "check": "astro check",
     "preview:build": "pnpm build && astro preview --host 127.0.0.1 --port 4321"

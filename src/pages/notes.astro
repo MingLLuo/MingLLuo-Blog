@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { isVisible } from '../lib/content';
 import Layout from '../layouts/Layout.astro';
 import Margin from '../components/Margin.astro';
 import WritingList from '../components/WritingList.astro';
@@ -8,11 +9,11 @@ import Icon from '../components/Icon.astro';
 import profile from '../data/profile.json';
 import selection from '../data/notes.json';
 
-const posts = (await getCollection('posts', ({ data }) => !data.draft))
+const posts = (await getCollection('posts', isVisible))
   .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
 const featuredPosts = posts.filter(post => post.data.featured);
 const writing = (featuredPosts.length ? featuredPosts : posts).slice(0, selection.writingLimit);
-const projects = (await getCollection('projects', ({ data }) => !data.draft))
+const projects = (await getCollection('projects', isVisible))
   .sort((a, b) => a.data.order - b.data.order);
 const featuredProjects = projects.filter(project => project.data.featured);
 const selectedProjects = (featuredProjects.length ? featuredProjects : projects).slice(0, selection.projectLimit);
